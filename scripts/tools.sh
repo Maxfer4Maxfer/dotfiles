@@ -40,8 +40,12 @@ has claude || curl -fsSL https://claude.ai/install.sh | bash >/dev/null
 
 log "go tools"
 while read -r pkg flags; do
+	# GOTOOLCHAIN=local: build the tools with the installed Go, not with a toolchain
+	# that a dependency may pin. A tool built with an older Go cannot read the
+	# export data of the newer local standard library and panics on the project
+	# (golangci-lint did exactly that with go1.26 vs go1.27).
 	# shellcheck disable=SC2086 # flags are intentionally word-split
-	go install $flags "$pkg@latest" 2>/dev/null || failed+=("$pkg")
+	GOTOOLCHAIN=local go install $flags "$pkg@latest" 2>/dev/null || failed+=("$pkg")
 	# GO_CLEAN=1: drop build/module caches after each tool (low-disk containers)
 	[ -n "${GO_CLEAN:-}" ] && go clean -cache -modcache
 done < <(list "$DOTFILES/packages/go.txt")

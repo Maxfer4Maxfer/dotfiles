@@ -33,7 +33,7 @@ return {
                 end
             end,
             formatters_by_ft = {
-                go = { "goimports", "gofmt" },
+                go = { "gofumpt", "goimports" },
                 html = { "prettier" },
                 json = { "prettier" },
                 lua = { 'stylua' },
@@ -45,6 +45,12 @@ return {
                 --
                 -- You can use 'stop_after_first' to run the first available formatter from the list
                 -- javascript = { "prettierd", "prettier", stop_after_first = true },
+            },
+            formatters = {
+                goimports = {
+                    -- Group project packages last (after stdlib and third-party).
+                    args = { "-local", "github.com/maxfer4maxfer" },
+                },
             },
         },
     },

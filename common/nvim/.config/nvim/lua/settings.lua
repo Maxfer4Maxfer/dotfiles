@@ -22,8 +22,10 @@ vim.opt.swapfile = false
 vim.opt.laststatus = 2
 vim.opt.undofile = false
 vim.o.signcolumn = 'yes'
+-- 'exrc' loads project-local .nvim.lua/.exrc from the current directory. In Nvim it is
+-- gated by the trust list (:trust), so 'secure' is not needed here and only gets in the way
+-- of the project config actually being applied.
 vim.o.exrc = true
-vim.o.secure = true
 
 vim.o.list = true
 vim.opt.listchars = {
@@ -48,6 +50,26 @@ vim.api.nvim_create_autocmd("InsertLeave", {
 })
 
 vim.o.scrolloff = 4
+
+-- Go uses tabs with a tab width of 8 (gofmt/gopls write one tab per indent level).
+-- Without this the editor writes spaces and every format-on-save turns them back
+-- into tabs, so the buffer and the file on disk keep disagreeing.
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = { "go", "gomod", "gowork", "gotmpl" },
+    callback = function()
+        vim.opt_local.expandtab = false
+        vim.opt_local.tabstop = 8
+        vim.opt_local.shiftwidth = 8
+        vim.opt_local.softtabstop = 0
+    end,
+})
+
+-- gopls serves Go templates as their own filetype; register it so the file type
+-- is known to Neovim (otherwise :checkhealth warns about an unknown filetype)
+-- and the treesitter parser can be picked up for them.
+vim.filetype.add({
+    extension = { gotmpl = "gotmpl" },
+})
 
 -- Folding (nvim-ufo)
 vim.opt.foldcolumn = "0"

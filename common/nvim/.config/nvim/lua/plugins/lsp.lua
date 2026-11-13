@@ -48,6 +48,10 @@ return {
     config = function()
       require("mason-lspconfig").setup()
 
+      -- Neovim 0.12 has code lenses built in, but they are opt-in per client.
+      -- gopls uses them for "go test", "go generate" and "go mod tidy".
+      vim.lsp.codelens.enable(true)
+
       -- LSP keymaps bound on attach
       vim.api.nvim_create_autocmd("LspAttach", {
         callback = function(event)
@@ -102,8 +106,31 @@ return {
           settings = {
             gopls = {
               directoryFilters = { "-.git", "-node_modules" },
-              analyses = { unusedparams = true, shadow = true },
+              -- 'shadow' is off by default in gopls and stays off here: it reports
+              -- shadowed variables in almost every loop and is rarely worth the noise.
+              analyses = {
+                unusedparams = true,
+                fillreturns = true,
+                modernize = true,
+                shadow = false,
+              },
               staticcheck = true,
+              -- Show parameter names and constant values as inlay hints.
+              hints = { parameterName = true, constantValue = false },
+              -- 'go test' / 'go generate' / 'go mod tidy' code lenses.
+              codelenses = {
+                generate = true,
+                regenerate_cgo = true,
+                test = true,
+                tidy = true,
+                upgrade_dependency = true,
+                vendor = true,
+              },
+              -- Complete with parameter placeholders and unimported package paths.
+              usePlaceholders = true,
+              completeFunctionCalls = true,
+              -- Run goimports with the local prefix, so project packages are grouped last.
+              ["local"] = "",
             },
           },
           flags = { debounce_text_changes = 150 },
