@@ -1,30 +1,43 @@
 return {
   {
     "nvim-treesitter/nvim-treesitter",
-    branch = "main",
+    -- master: стабильная ветка, совместимая с Neovim 0.12.
+    -- main — новая архитектура, ломает highlighter при hover (K).
+    branch = "master",
     build = ":TSUpdate",
     config = function()
-      require("nvim-treesitter").setup()
-
-      -- Ветка main не включает подсветку сама: делает это ядро Neovim 0.12 через
-      -- vim.treesitter.start(). Для остальных языков включаем явно.
-      local langs_with_ts = { "lua", "python", "bash", "json", "yaml", "markdown", "vim", "toml" }
-
-      vim.api.nvim_create_autocmd("FileType", {
-        pattern = langs_with_ts,
-        callback = function()
-          vim.treesitter.start()
-        end,
+      require("nvim-treesitter.configs").setup({
+        ensure_installed = {
+          "lua",
+          "go",
+          "python",
+          "bash",
+          "json",
+          "yaml",
+          "markdown",
+          "vim",
+          "toml",
+        },
+        sync_install = false,
+        auto_install = true,
+        highlight = {
+          enable = true,
+          additional_vim_regex_highlighting = false,
+        },
+        indent = {
+          enable = true,
+        },
       })
 
-      -- Go: НЕ используем treesitter-подсветку. Её highlighter в Neovim 0.12
-      -- крашится при показе hover (K) на injections — после чего подсветка
-      -- пропадает до перезапуска. Включаем встроенный vim-синтаксис для Go.
-      vim.api.nvim_create_autocmd("FileType", {
-        pattern = "go",
+      -- Отключаем treesitter-подсветку для плавающих окон (hover, сигнатуры и т.д.).
+      -- Они создаются с пустым именем и buftype "nofile"; без этого highlighter
+      -- падает на injections при показе подсказки (K), и подсветка пропадает.
+      vim.api.nvim_create_autocmd("BufWinEnter", {
         callback = function()
-          pcall(vim.treesitter.stop)
-          vim.bo.syntax = "go"
+          local buf = vim.api.nvim_get_current_buf()
+          if vim.api.nvim_buf_get_name(buf) == "" and vim.bo[buf].buftype == "nofile" then
+            pcall(vim.treesitter.stop, buf)
+          end
         end,
       })
     end,
