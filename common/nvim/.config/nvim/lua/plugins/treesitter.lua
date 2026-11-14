@@ -1,32 +1,12 @@
 return {
   {
     "nvim-treesitter/nvim-treesitter",
-    -- main is an incompatible rewrite (no nvim-treesitter.configs)
-    branch = "master",
+    -- main is the actively maintained rewrite (compatible with Neovim 0.12).
+    -- master is archived and breaks on 0.12 (treesitter.highlighter error).
+    branch = "main",
     build = ":TSUpdate",
     config = function()
-      require("nvim-treesitter.configs").setup({
-        ensure_installed = {
-          "lua",
-          "go",
-          "python",
-          "bash",
-          "json",
-          "yaml",
-          "markdown",
-          "vim",
-          "toml",
-        },
-        sync_install = false,
-        auto_install = true,
-        highlight = {
-          enable = true,
-          additional_vim_regex_highlighting = false,
-        },
-        indent = {
-          enable = true,
-        },
-      })
+      require("nvim-treesitter").setup()
     end,
   }
 }
