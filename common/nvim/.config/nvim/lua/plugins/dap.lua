@@ -28,7 +28,9 @@ return {
       require("mason-nvim-dap").setup({
         ensure_installed = { "delve" },
         automatic_installation = true,
-        handlers = {}, -- use default adapter configs
+        -- dap-go below registers the Delve adapter and its Go configurations.
+        -- The default Mason handler would add a second, duplicate set.
+        handlers = { delve = function() end },
       })
 
       -- UI

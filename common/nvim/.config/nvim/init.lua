@@ -22,3 +22,5 @@ require("lazy").setup("plugins", {
 })
 
 require("mappings")
+require("runner").setup()
+require("go_test").setup()

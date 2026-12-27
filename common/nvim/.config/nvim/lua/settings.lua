@@ -45,7 +45,9 @@ vim.api.nvim_create_autocmd("InsertEnter", {
 vim.api.nvim_create_autocmd("InsertLeave", {
     pattern = "*",
     callback = function()
-        vim.opt_local.list = true
+        if vim.bo.buftype ~= "terminal" then
+            vim.opt_local.list = true
+        end
     end,
 })
 

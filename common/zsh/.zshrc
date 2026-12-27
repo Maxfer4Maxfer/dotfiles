@@ -48,3 +48,9 @@ fi
 # machine-local secrets & overrides (not in git)
 # (if, not &&: without the file the shell would start with exit status 1)
 if [ -f ~/.zshrc.local ]; then source ~/.zshrc.local; fi
+
+# MiniMax Code CLI
+export PATH="/Users/maxim/.minimax-code/bin:$PATH"
+
+# opencode
+export OMNIROUTE_API_KEY="sk-e57b2adb082e025b-9044dc-b4016ac5"
